@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>এককের ঘনমূল — ইন্টারঅ্যাক্টিভ অ্যানিমেশন</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #090d16, #111c33, #0f172a);
+      color: #f8fafc;
+      padding: 24px 16px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 2.05rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: #94a3b8;
+      font-size: 0.98rem;
+    }
+
+    .heading-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 920px) {
+      .heading-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .heading-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .heading-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: #f1f5f9;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .heading-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.15);
+    }
+
+    .heading-card.active {
+      background: linear-gradient(135deg, #0284c7, #7e22ce);
+      border-color: #7dd3fc;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+    }
+
+    .heading-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    .heading-card.active .heading-tag {
+      color: #fde047;
+    }
+
+    .heading-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 840px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .box-header h2 {
+      font-size: 1.15rem;
+      color: #c084fc;
+    }
+
+    .replay-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .replay-btn:hover {
+      background: #38bdf8;
+      color: #090d16;
+    }
+
+    .current-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 12px;
+    }
+
+    .math-formula {
+      background: #111827;
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 14px;
+      color: #7dd3fc;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.96rem;
+      line-height: 1.8;
+      white-space: pre-line;
+      margin-bottom: 14px;
+    }
+
+    .math-desc {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      max-width: 100%;
+    }
+
+    .anim-status {
+      margin-top: 12px;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fbbf24;
+      font-size: 0.92rem;
+      text-align: center;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="hero">
+      <h1>এককের ঘনমূল (z³ = 1)</h1>
+      <p>ওপরের যেকোনো বৈশিষ্ট্যের হেডিংয়ে ক্লিক করো—নিচে গাণিতিক প্রমাণ ও ধাপে ধাপে অ্যানিমেশন দেখাবে</p>
+    </div>
+
+    <div class="heading-nav" id="headingNav">
+      <button type="button" class="heading-card active" data-id="roots" onclick="chooseProp('roots')">
+        <span class="heading-tag">বৈশিষ্ট্য ০১</span>
+        <span class="heading-label">ঘনমূল তিনটি (১, ω, ω²)</span>
+      </button>
+      <button type="button" class="heading-card" data-id="sum" onclick="chooseProp('sum')">
+        <span class="heading-tag">বৈশিষ্ট্য ০২</span>
+        <span class="heading-label">যোগফল শূন্য (১ + ω + ω² = ০)</span>
+      </button>
+      <button type="button" class="heading-card" data-id="product" onclick="chooseProp('product')">
+        <span class="heading-tag">বৈশিষ্ট্য ০৩</span>
+        <span class="heading-label">গুণফল ১ (১ · ω · ω² = ১)</span>
+      </button>
+      <button type="button" class="heading-card" data-id="arg" onclick="chooseProp('arg')">
+        <span class="heading-tag">বৈশিষ্ট্য ০৪</span>
+        <span class="heading-label">আর্গুমেন্ট (০°, ১২০°, ২৪০°)</span>
+      </button>
+      <button type="button" class="heading-card" data-id="tri" onclick="chooseProp('tri')">
+        <span class="heading-tag">বৈশিষ্ট্য ০৫</span>
+        <span class="heading-label">সমবাহু ত্রিভুজ গঠন</span>
+      </button>
+      <button type="button" class="heading-card" data-id="conj" onclick="chooseProp('conj')">
+        <span class="heading-tag">বৈশিষ্ট্য ০৬</span>
+        <span class="heading-label">অনুবন্ধী ও বর্গ সম্পর্ক</span>
+      </button>
+      <button type="button" class="heading-card" data-id="mod" onclick="chooseProp('mod')">
+        <span class="heading-tag">বৈশিষ্ট্য ০৭</span>
+        <span class="heading-label">মডুলাস ১ (|z| = ১)</span>
+      </button>
+      <button type="button" class="heading-card" data-id="pow" onclick="chooseProp('pow')">
+        <span class="heading-tag">বৈশিষ্ট্য ০৮</span>
+        <span class="heading-label">উচ্চতর ঘাতের চক্র (ω³ⁿ = ১)</span>
+      </button>
+    </div>
+
+    <div class="workspace">
+      <div class="box">
+        <div class="box-header">
+          <h2>গাণিতিক মান ও ব্যাখ্যা</h2>
+        </div>
+        <div class="current-title" id="currentTitle">১. এককের ঘনমূল তিনটি কী কী? (১, ω, ω²)</div>
+        <div class="math-formula" id="mathFormula">z₁ = 1
+z₂ = ω = -1/2 + (√3/2)i ≈ -0.5 + 0.866i
+z₃ = ω² = -1/2 - (√3/2)i ≈ -0.5 - 0.866i</div>
+        <div class="math-desc" id="mathDesc">z³ - 1 = 0 সমীকরণ সমাধান করলে তিনটি ঘনমূল পাওয়া যায়—একটি বাস্তব (1) এবং দুটি জটিল (ω ও ω²)।
+পোলার আকার: 1, e^(i·2π/3), e^(i·4π/3)।</div>
+      </div>
+
+      <div class="box">
+        <div class="box-header">
+          <h2>আর্গন্ড সমতলে অ্যানিমেশন</h2>
+          <button type="button" class="replay-btn" onclick="replayCurrent()">আবার দেখাও</button>
+        </div>
+        <canvas id="planeCanvas" width="400" height="350"></canvas>
+        <div class="anim-status" id="animStatus">z³ = 1 সমীকরণের তিনটি ঘনমূল (1, ω, ω²) আর্গন্ড সমতলে স্থাপিত হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var PROP_DATA = {
+      roots: {
+        full: "১. এককের ঘনমূল তিনটি কী কী? (১, ω, ω²)",
+        formula: "z₁ = 1\nz₂ = ω = -1/2 + (√3/2)i ≈ -0.5 + 0.866i\nz₃ = ω² = -1/2 - (√3/2)i ≈ -0.5 - 0.866i",
+        desc: "z³ - 1 = 0 সমীকরণ সমাধান করলে তিনটি ঘনমূল পাওয়া যায়—একটি বাস্তব (1) এবং দুটি জটিল (ω ও ω²)।\nপোলার আকার: 1, e^(i·2π/3), e^(i·4π/3)।",
+        mode: "roots"
+      },
+      sum: {
+        full: "২. মূল তিনটির যোগফল সর্বদা শূন্য (1 + ω + ω² = 0)",
+        formula: "1 + ω + ω² = 1 + (-1/2 + i√3/2) + (-1/2 - i√3/2) = 0\nঅনুসিদ্ধান্ত:  1 + ω = -ω²,   1 + ω² = -ω,   ω + ω² = -1",
+        desc: "মূলবিন্দু থেকে ১, ω ও ω² তিনটি সমান দৈর্ঘ্যের ভেক্টর যাদের মধ্যবর্তী কোণ ১২০°।\nপরপর যুক্ত করলে লব্ধি ঠিক মূলবিন্দু (0,0)-এ ফিরে আসে—অর্থাৎ যোগফল ০।",
+        mode: "sum"
+      },
+      product: {
+        full: "৩. মূল তিনটির গুণফল সর্বদা ১ (1 · ω · ω² = ω³ = 1)",
+        formula: "1 · ω · ω² = ω³ = 1\nω · ω² = (-1/2 + i√3/2)(-1/2 - i√3/2) = 1/4 + 3/4 = 1",
+        desc: "জটিল মূল গুণ করলে মডুলাস গুণ হয় (1 × 1 = 1) এবং কোণ যোগ হয় (120° + 240° = 360° পূর্ণ ঘূর্ণন), ফলে আবার ১ বিন্দুতে পৌঁছায়।",
+        mode: "product"
+      },
+      arg: {
+        full: "৪. মূল তিনটির আর্গুমেন্ট (0°, 120°, 240° বা -120°)",
+        formula: "arg(1) = 0°  (0 rad)\narg(ω) = 120°  (2π/3 rad)\narg(ω²) = 240°  (4π/3) অথবা মুখ্য আর্গুমেন্ট -120° (-2π/3)",
+        desc: "ধনাত্মক বাস্তব অক্ষ থেকে ঘড়ির কাঁটার বিপরীত দিকে ১২০° পরপর মূল তিনটি অবস্থিত।",
+        mode: "arg"
+      },
+      tri: {
+        full: "৫. মূল তিনটির অবস্থান একটি সমবাহু ত্রিভুজ গঠন করে",
+        formula: "|1 - ω| = |ω - ω²| = |ω² - 1| = √3 ≈ 1.732 একক\nপ্রতিটি অন্তঃস্থ কোণ = 60°,   ক্ষেত্রফল = 3√3 / 4 ≈ 1.299",
+        desc: "1, ω এবং ω² বিন্দু তিনটি যুক্ত করলে সমবাহু ত্রিভুজ তৈরি হয় যার প্রতিটি বাহু √3 এবং পরিবৃত্তের কেন্দ্র (0,0) ও ব্যাসার্ধ ১।",
+        mode: "tri"
+      },
+      conj: {
+        full: "৬. জটিল মূল দুটি পরস্পরের অনুবন্ধী ও বর্গ",
+        formula: "ω এর অনুবন্ধী = ω²,   ω² এর অনুবন্ধী = ω\n(ω)² = ω²,   (ω²)² = ω⁴ = ω",
+        desc: "ω এবং ω² এর বাস্তব অংশ সমান (-1/2) ও কাল্পনিক অংশ বিপরীত চিহ্নযুক্ত—তাই বাস্তব অক্ষের সাপেক্ষে এরা দর্পণ প্রতিবিম্ব।",
+        mode: "conj"
+      },
+      mod: {
+        full: "৭. প্রতিটি মূলের মডুলাস ১ (|1| = |ω| = |ω²| = 1)",
+        formula: "|1| = 1\n|ω| = √((-1/2)² + (√3/2)²) = 1\n|ω²| = √((-1/2)² + (-√3/2)²) = 1",
+        desc: "মূলবিন্দু (0,0) থেকে তিনটি বিন্দুর দূরত্বই ১ একক—তাই এরা সবাই একক বৃত্তের (x² + y² = 1) পরিধির ওপর অবস্থিত।",
+        mode: "mod"
+      },
+      pow: {
+        full: "৮. ω-এর উচ্চতর ঘাত ৩ পর্যায়কালে চক্রাকারে আবর্তিত হয়",
+        formula: "ω^(3n) = 1     (যেমন: ω⁶ = 1, ω⁹⁹ = 1)\nω^(3n+1) = ω  (যেমন: ω⁴ = ω, ω¹⁰ = ω)\nω^(3n+2) = ω² (যেমন: ω⁵ = ω², ω¹¹ = ω²)",
+        desc: "যেহেতু ω³ = 1, তাই ঘাতকে ৩ দিয়ে ভাগ করে ভাগশেষ অনুযায়ী মান পাওয়া যায়। প্রতি ঘাতে ১২০° করে ৩ ধাপে (৩৬০°) চক্রটি পূর্ণ হয়।",
+        mode: "pow"
+      }
+    };
+
+    var activeId = "roots";
+    var frameReq = null;
+
+    function drawLinePartial(ctx, x1, y1, x2, y2, p, color, width, dashed) {
+      var k = Math.max(0, Math.min(1, p));
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width || 2.5;
+      if (dashed) ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawNode(ctx, x, y, color, label, dx, dy) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 12px Arial";
+      ctx.fillText(label, x + dx, y + dy);
+    }
+
+    function renderAnimation(mode, t) {
+      var canvas = document.getElementById("planeCanvas");
+      var ctx = canvas.getContext("2d");
+      var statusEl = document.getElementById("animStatus");
+
+      var cx = canvas.width / 2;
+      var cy = canvas.height / 2 + 6;
+      var r = 108;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(canvas.width - 16, cy);
+      ctx.moveTo(cx, 16);
+      ctx.lineTo(cx, canvas.height - 16);
+      ctx.stroke();
+
+      ctx.strokeStyle = mode === "mod" ? "#fbbf24" : "#334155";
+      ctx.lineWidth = mode === "mod" ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      var p1 = { x: cx + r, y: cy };
+      var p2 = { x: cx + r * Math.cos((2 * Math.PI) / 3), y: cy - r * Math.sin((2 * Math.PI) / 3) };
+      var p3 = { x: cx + r * Math.cos((4 * Math.PI) / 3), y: cy - r * Math.sin((4 * Math.PI) / 3) };
+
+      if (mode === "sum") {
+        var s1 = Math.min(1, t / 0.33);
+        var s2 = Math.max(0, Math.min(1, (t - 0.33) / 0.33));
+        var s3 = Math.max(0, Math.min(1, (t - 0.66) / 0.34));
+
+        drawLinePartial(ctx, cx, cy, p1.x, p1.y, s1, "#38bdf8", 3, false);
+        var m2x = p1.x + (p2.x - cx);
+        var m2y = p1.y + (p2.y - cy);
+        if (t > 0.33) drawLinePartial(ctx, p1.x, p1.y, m2x, m2y, s2, "#22c55e", 3, false);
+        if (t > 0.66) drawLinePartial(ctx, m2x, m2y, cx, cy, s3, "#f43f5e", 3, false);
+
+        drawNode(ctx, cx + (p1.x - cx) * s1, cy + (p1.y - cy) * s1, "#38bdf8", "1", 8, -6);
+        if (t > 0.33) drawNode(ctx, p1.x + (m2x - p1.x) * s2, p1.y + (m2y - p1.y) * s2, "#22c55e", "+ ω", -30, -10);
+
+        statusEl.textContent = t >= 0.99
+          ? "১ + ω + ω² = ০: তিনটি ভেক্টর পরপর যুক্ত হয়ে মূলবিন্দুতে ফিরে এসেছে!"
+          : "ধাপে ধাপে ভেক্টর যুক্ত হয়ে যোগফল ০ দেখানো হচ্ছে...";
+        return;
+      }
+
+      if (mode === "tri") {
+        var e1 = Math.min(1, t / 0.33);
+        var e2 = Math.max(0, Math.min(1, (t - 0.33) / 0.33));
+        var e3 = Math.max(0, Math.min(1, (t - 0.66) / 0.34));
+
+        if (t >= 0.99) {
+          ctx.fillStyle = "rgba(192, 132, 252, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        drawLinePartial(ctx, p1.x, p1.y, p2.x, p2.y, e1, "#c084fc", 3, false);
+        if (t > 0.33) drawLinePartial(ctx, p2.x, p2.y, p3.x, p3.y, e2, "#c084fc", 3, false);
+        if (t > 0.66) drawLinePartial(ctx, p3.x, p3.y, p1.x, p1.y, e3, "#c084fc", 3, false);
+
+        drawNode(ctx, p1.x, p1.y, "#38bdf8", "1", 8, -6);
+        drawNode(ctx, p2.x, p2.y, "#22c55e", "ω", -24, -10);
+        drawNode(ctx, p3.x, p3.y, "#f43f5e", "ω²", -28, 16);
+
+        statusEl.textContent = t >= 0.99
+          ? "সমবাহু ত্রিভুজ সম্পন্ন: প্রতিটি বাহুর দৈর্ঘ্য √3 এবং কোণ 60°।"
+          : "১, ω এবং ω² যুক্ত করে সমবাহু ত্রিভুজ আঁকা হচ্ছে...";
+        return;
+      }
+
+      var v = Math.min(1, t / 0.6);
+      drawLinePartial(ctx, cx, cy, p1.x, p1.y, v, "#38bdf8", 2.5, false);
+      drawLinePartial(ctx, cx, cy, p2.x, p2.y, v, "#22c55e", 2.5, false);
+      drawLinePartial(ctx, cx, cy, p3.x, p3.y, v, "#f43f5e", 2.5, false);
+
+      var arcP = Math.max(0, Math.min(1, (t - 0.45) / 0.55));
+      if (arcP > 0 && (mode === "arg" || mode === "product" || mode === "pow" || mode === "roots")) {
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 35, 0, -(2 * Math.PI / 3) * arcP, true);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 50, 0, -(4 * Math.PI / 3) * arcP, true);
+        ctx.stroke();
+      }
+
+      if (mode === "conj" && arcP > 0) {
+        drawLinePartial(ctx, p2.x, p2.y, p3.x, p3.y, arcP, "#fbbf24", 2, true);
+      }
+
+      if (t > 0.3) {
+        drawNode(ctx, p1.x, p1.y, "#38bdf8", "1 (0°)", 8, -6);
+        drawNode(ctx, p2.x, p2.y, "#22c55e", "ω (120°)", -40, -12);
+        drawNode(ctx, p3.x, p3.y, "#f43f5e", "ω² (240°)", -44, 18);
+      }
+
+      if (mode === "product") {
+        statusEl.textContent = "120° + 240° = 360° পূর্ণ ঘূর্ণন ও 1 × 1 × 1 = 1 → গুণফল ১";
+      } else if (mode === "pow") {
+        statusEl.textContent = "প্রতি ঘাতে 120° ঘূর্ণন—৩ ধাপে (360°) চক্রটি আবার 1-এ ফিরে আসে";
+      } else if (mode === "conj") {
+        statusEl.textContent = "বাস্তব অক্ষের সাপেক্ষে ω এবং ω² একে অপরের অনুবন্ধী প্রতিবিম্ব";
+      } else if (mode === "mod") {
+        statusEl.textContent = "মূলবিন্দু (0,0) থেকে প্রতিটি মূলের দূরত্ব সমান ১ একক (একক বৃত্ত)";
+      } else if (mode === "arg") {
+        statusEl.textContent = "ধনাত্মক বাস্তব অক্ষ থেকে 0°, 120° ও 240° (-120°) কোণ দেখানো হচ্ছে";
+      } else {
+        statusEl.textContent = "z³ = 1 সমীকরণের তিনটি ঘনমূল (1, ω, ω²) আর্গন্ড সমতলে স্থাপিত হয়েছে";
+      }
+    }
+
+    function playAnim(mode) {
+      if (frameReq) cancelAnimationFrame(frameReq);
+      var start = null;
+      var duration = 2000;
+
+      function tick(ts) {
+        if (!start) start = ts;
+        var p = Math.min(1, (ts - start) / duration);
+        renderAnimation(mode, p);
+        if (p < 1) {
+          frameReq = requestAnimationFrame(tick);
+        }
+      }
+
+      frameReq = requestAnimationFrame(tick);
+    }
+
+    function chooseProp(id) {
+      var item = PROP_DATA[id];
+      if (!item) return;
+      activeId = id;
+
+      var cards = document.querySelectorAll(".heading-card");
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute("data-id") === id) {
+          cards[i].className = "heading-card active";
+        } else {
+          cards[i].className = "heading-card";
+        }
+      }
+
+      document.getElementById("currentTitle").textContent = item.full;
+      document.getElementById("mathFormula").textContent = item.formula;
+      document.getElementById("mathDesc").textContent = item.desc;
+      playAnim(item.mode);
+    }
+
+    function replayCurrent() {
+      var item = PROP_DATA[activeId] || PROP_DATA.roots;
+      playAnim(item.mode);
+    }
+
+    playAnim("roots");
+  </script>
+</body>
+</html>
